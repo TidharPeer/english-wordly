@@ -8,7 +8,11 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wordyisland.app"
+      "bundleIdentifier": "com.wordyisland.app",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Wordy Island checks pronunciation in the Say It! game.",
+        "NSMicrophoneUsageDescription": "Wordy Island uses the microphone so kids can practice speaking English."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +22,13 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.wordyisland.app"
+      "package": "com.wordyisland.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,6 +48,17 @@
         }
       ]
     ],
-    "scheme": "wordyisland"
+    "scheme": "wordyisland",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4056a656-f7a8-4713-885a-c62ad9f02f8c"
+      }
+    },
+    "owner": "tidharpeer"
   }
 }
