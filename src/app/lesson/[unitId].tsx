@@ -7,6 +7,7 @@ import { play } from '@/audio/sfx';
 import { speak, stopSpeaking } from '@/audio/speak';
 import { BigButton } from '@/components/BigButton';
 import { Confetti } from '@/components/Confetti';
+import { LetterHelper } from '@/components/LetterHelper';
 import { Mascot } from '@/components/Mascot';
 import { ProgressBar } from '@/components/ProgressBar';
 import { SkyBackground } from '@/components/SkyBackground';
@@ -33,20 +34,20 @@ import { SoundDetective } from '@/games/SoundDetective';
 import { SpeedRound } from '@/games/SpeedRound';
 import { SpellIt } from '@/games/SpellIt';
 import { StoryTime } from '@/games/StoryTime';
-import { useActiveProfile, useStore, type LessonSummary } from '@/store/useStore';
+import { useActiveProfile, useGendered, useStore, type LessonSummary } from '@/store/useStore';
 import { colors, fonts, radius, shadow } from '@/theme';
 
-const GAME_INFO: Record<GameKind, { emoji: string; en: string; he: string }> = {
-  balloon: { emoji: '🎈', en: 'Balloon Pop', he: 'פוצצו בלונים' },
-  memory: { emoji: '🃏', en: 'Memory Match', he: 'משחק זיכרון' },
-  spell: { emoji: '✍️', en: 'Spell It', he: 'איות' },
-  sentence: { emoji: '🧩', en: 'Sentence Builder', he: 'בונים משפטים' },
-  speed: { emoji: '⚡', en: 'Speed Round', he: 'סיבוב מהיר' },
-  say: { emoji: '🎤', en: 'Say It!', he: 'מדברים אנגלית' },
-  sound: { emoji: '🕵️', en: 'Sound Detective', he: 'בלש הצלילים' },
-  story: { emoji: '📖', en: 'Story Time', he: 'שעת סיפור' },
-  odd: { emoji: '🔍', en: 'Odd One Out', he: 'מה לא שייך?' },
-  missing: { emoji: '🔤', en: 'Missing Letter', he: 'האות החסרה' },
+const GAME_INFO: Record<GameKind, { emoji: string; en: string; he: string; how: string }> = {
+  balloon: { emoji: '🎈', en: 'Balloon Pop', he: 'פוצצו בלונים', how: '{הקשב|הקשיבי} למילה {ופוצץ|ופוצצי} את הבלון עם התמונה הנכונה' },
+  memory: { emoji: '🃏', en: 'Memory Match', he: 'משחק זיכרון', how: '{הפוך|הפכי} שני קלפים בכל פעם {ומצא|ומצאי} זוגות: תמונה + מילה' },
+  spell: { emoji: '✍️', en: 'Spell It', he: 'איות', how: '{לחץ|לחצי} על האותיות לפי הסדר כדי לאיית את המילה' },
+  sentence: { emoji: '🧩', en: 'Sentence Builder', he: 'בונים משפטים', how: '{לחץ|לחצי} על המילים לפי הסדר כדי לבנות משפט' },
+  speed: { emoji: '⚡', en: 'Speed Round', he: 'סיבוב מהיר', how: 'האם התמונה מתאימה למילה? {לחץ|לחצי} ✅ או ❌ – מהר!' },
+  say: { emoji: '🎤', en: 'Say It!', he: 'מדברים אנגלית', how: '{הקשב|הקשיבי} למילה, ואז {אמור|אמרי} אותה בקול באנגלית' },
+  sound: { emoji: '🕵️', en: 'Sound Detective', he: 'בלש הצלילים', how: 'שתי מילים שנשמעות כמעט אותו דבר. {הקשב|הקשיבי} לשתיהן, ואז {בחר|בחרי} את המילה שפיפ אומר' },
+  story: { emoji: '📖', en: 'Story Time', he: 'שעת סיפור', how: '{הקשב|הקשיבי} לסיפור, ואז {ענה|עני} על כמה שאלות' },
+  odd: { emoji: '🔍', en: 'Odd One Out', he: 'מה לא שייך?', how: 'שלוש תמונות שייכות לאותו נושא. {מצא|מצאי} את זו שלא שייכת' },
+  missing: { emoji: '🔤', en: 'Missing Letter', he: 'האות החסרה', how: '{בחר|בחרי} את האות שחסרה במילה' },
 };
 
 function Game({ step, onComplete }: { step: LessonStep; onComplete: (r: GameResult) => void }) {
@@ -76,11 +77,13 @@ function Game({ step, onComplete }: { step: LessonStep; onComplete: (r: GameResu
 
 function GameIntro({ kind, index, total, onDone }: { kind: GameKind; index: number; total: number; onDone: () => void }) {
   const info = GAME_INFO[kind];
+  const g = useGendered();
   const finish = useEffectEvent(onDone);
   useEffect(() => {
     play('whoosh');
     speak(info.en);
-    const t = setTimeout(() => finish(), 1700);
+    // Long enough to read the how-to line; a tap skips ahead.
+    const t = setTimeout(() => finish(), 3800);
     return () => clearTimeout(t);
   }, [info]);
   return (
@@ -93,6 +96,9 @@ function GameIntro({ kind, index, total, onDone }: { kind: GameKind; index: numb
       </Animated.Text>
       <Animated.Text entering={FadeIn.delay(300)} style={styles.introHe}>
         {info.he}
+      </Animated.Text>
+      <Animated.Text entering={FadeIn.delay(500)} style={styles.introHow}>
+        {g(info.how)}
       </Animated.Text>
       <Text style={styles.introCount}>
         {index + 1} / {total}
@@ -243,6 +249,7 @@ export default function LessonScreen() {
                 <Text style={styles.close}>✕</Text>
               </Pressable>
               <ProgressBar value={(stepIndex + (showIntro ? 0 : 0.5)) / lesson.steps.length} />
+              <LetterHelper />
               <Text style={styles.unitEmoji}>{isReview ? '💎' : isMix ? '🎲' : unit?.emoji}</Text>
             </View>
             {showIntro ? (
@@ -273,6 +280,7 @@ const styles = StyleSheet.create({
   introEmoji: { fontSize: 120 },
   introTitle: { fontFamily: fonts.bold, fontSize: 44, color: colors.ink },
   introHe: { fontFamily: fonts.medium, fontSize: 26, color: colors.inkSoft },
+  introHow: { fontFamily: fonts.bold, fontSize: 20, color: colors.ink, textAlign: 'center', paddingHorizontal: 28, marginTop: 14, lineHeight: 28 },
   introCount: { fontFamily: fonts.medium, fontSize: 18, color: colors.inkSoft, marginTop: 20 },
   results: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   starRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },

@@ -46,6 +46,12 @@
           "microphonePermission": "Wordy Island uses the microphone so kids can practice speaking English.",
           "speechRecognitionPermission": "Wordy Island checks pronunciation in the Say It! game."
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false
+        }
       ]
     ],
     "scheme": "wordyisland",

@@ -63,7 +63,7 @@ export interface Lesson {
 
 export const LESSON_SIZES = {
   balloonRounds: 6,
-  memoryPairs: 4,
+  memoryPairs: 6,
   spellWords: 3,
   sentences: 2,
   options: 4,
@@ -258,6 +258,30 @@ export function buildMixLesson(units: Unit[], allUnitsPool: Unit[], rng: Rng = M
   if (sentences.length > 0) rest.push({ kind: 'sentence', sentences });
 
   return { unitId: MIX_ID, steps: [first, ...shuffle(rest, rng)] };
+}
+
+/** Columns of the Memory Match grid. */
+export const MEMORY_COLUMNS = 3;
+
+/**
+ * Shuffles memory cards so no card sits right next to (or right above/below) its partner –
+ * otherwise the game is too easy.
+ */
+export function spreadPairs<T>(cards: T[], pairOf: (c: T) => string, cols: number, rng: Rng = Math.random): T[] {
+  const touching = (a: number, b: number) => {
+    const [ra, ca, rb, cb] = [Math.floor(a / cols), a % cols, Math.floor(b / cols), b % cols];
+    return (ra === rb && Math.abs(ca - cb) === 1) || (ca === cb && Math.abs(ra - rb) === 1);
+  };
+  let best = shuffle(cards, rng);
+  let bestScore = Infinity;
+  for (let attempt = 0; attempt < 300 && bestScore > 0; attempt++) {
+    const order = attempt === 0 ? best : shuffle(cards, rng);
+    let score = 0;
+    for (let i = 0; i < order.length; i++)
+      for (let j = i + 1; j < order.length; j++) if (pairOf(order[i]) === pairOf(order[j]) && touching(i, j)) score++;
+    if (score < bestScore) [best, bestScore] = [order, score];
+  }
+  return best;
 }
 
 /** Letter tiles for Spell It: the word's letters plus a few decoys, shuffled. */

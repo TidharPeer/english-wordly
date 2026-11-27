@@ -4,8 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { play } from '../audio/sfx';
 import { speak } from '../audio/speak';
 import { PipSays } from '../components/PipSays';
-import { shuffle } from '../engine/random';
-import type { LessonStep } from '../engine/lessonBuilder';
+import { MEMORY_COLUMNS, spreadPairs, type LessonStep } from '../engine/lessonBuilder';
 import { colors, fonts, radius, shadow } from '../theme';
 import { usePip, type GameProps } from './feedback';
 
@@ -61,11 +60,13 @@ function MemoryCard({ card, open, matched, onPress }: { card: Card; open: boolea
 export function MemoryMatch({ step, onComplete }: GameProps<Step>) {
   const cards = useMemo<Card[]>(
     () =>
-      shuffle(
+      spreadPairs(
         step.pairs.flatMap((w) => [
           { key: `${w.id}-p`, wordId: w.id, face: 'picture' as const, label: w.emoji, en: w.en },
           { key: `${w.id}-w`, wordId: w.id, face: 'word' as const, label: w.en, en: w.en },
         ]),
+        (c) => c.wordId,
+        MEMORY_COLUMNS,
       ),
     [step],
   );
@@ -133,8 +134,9 @@ export function MemoryMatch({ step, onComplete }: GameProps<Step>) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingTop: 8 },
-  grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', gap: 12, padding: 12 },
-  slot: { width: '44%', height: 110 },
+  grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', gap: 10, padding: 10 },
+  // Three columns – must match MEMORY_COLUMNS so the "no neighbours" shuffle holds on screen.
+  slot: { width: '30%', height: 96 },
   card: {
     ...StyleSheet.absoluteFill,
     borderRadius: radius.m,
@@ -147,6 +149,6 @@ const styles = StyleSheet.create({
   backMark: { fontFamily: fonts.bold, fontSize: 48, color: 'rgba(255,255,255,0.85)' },
   front: { backgroundColor: colors.white, borderWidth: 4, borderColor: colors.sun },
   matched: { borderColor: colors.correct, backgroundColor: '#E8F5E9' },
-  emoji: { fontSize: 56 },
-  word: { fontFamily: fonts.bold, fontSize: 30, color: colors.ink, paddingHorizontal: 8 },
+  emoji: { fontSize: 50 },
+  word: { fontFamily: fonts.bold, fontSize: 24, color: colors.ink, paddingHorizontal: 8 },
 });

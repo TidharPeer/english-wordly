@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { play } from '@/audio/sfx';
 import { speak } from '@/audio/speak';
 import { BigButton } from '@/components/BigButton';
+import { LetterHelper } from '@/components/LetterHelper';
 import { PipSays } from '@/components/PipSays';
 import { SkyBackground } from '@/components/SkyBackground';
 import { getUnit } from '@/content';
@@ -44,7 +45,7 @@ export default function UnitScreen() {
           <Text style={styles.title}>
             {unit.emoji} {unit.title}
           </Text>
-          <View style={{ width: 28 }} />
+          <LetterHelper />
         </View>
         <PipSays en="Tap a card to hear it!" he={unit.tipHe ?? 'הקישו על כרטיס כדי לשמוע 👂'} mood="talk" />
         <ScrollView contentContainerStyle={styles.grid}>

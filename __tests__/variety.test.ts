@@ -6,6 +6,7 @@ import {
   makeMissingRounds,
   makeOddRounds,
   MIX_ID,
+  spreadPairs,
 } from '../src/engine/lessonBuilder';
 import { seeded } from '../src/engine/random';
 
@@ -79,5 +80,21 @@ describe('surprise mix lesson', () => {
     }
     expect(kinds.has('odd')).toBe(true);
     expect(kinds.has('missing')).toBe(true);
+  });
+});
+
+describe('memory layout', () => {
+  it('never puts a card right next to (or above) its partner', () => {
+    const cards = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((id) => [`${id}-p`, `${id}-w`]);
+    for (let seed = 1; seed < 50; seed++) {
+      const order = spreadPairs(cards, (c) => c[0], 3, seeded(seed));
+      expect([...order].sort()).toEqual([...cards].sort());
+      for (let i = 0; i < order.length; i++) {
+        const right = i % 3 < 2 ? order[i + 1] : undefined;
+        const below = order[i + 3];
+        expect(right?.[0]).not.toBe(order[i][0]);
+        expect(below?.[0]).not.toBe(order[i][0]);
+      }
+    }
   });
 });

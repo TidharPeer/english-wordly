@@ -1,4 +1,5 @@
 import * as Speech from 'expo-speech';
+import { useSyncExternalStore } from 'react';
 import { useStore } from '../store/useStore';
 
 let englishVoice: string | undefined;
@@ -16,7 +17,33 @@ function findVoice() {
   return voiceLookup;
 }
 
+/** Wakes the phone's text-to-speech engine at app start, so the first word isn't slow. */
+export const warmUpSpeech = () => void findVoice();
+
+// --- "Loading" state: the text that was asked for but hasn't started sounding yet. ---
+let pendingText: string | null = null;
+const listeners = new Set<() => void>();
+function setPending(text: string | null) {
+  pendingText = text;
+  listeners.forEach((l) => l());
+}
+const subscribe = (cb: () => void) => {
+  listeners.add(cb);
+  return () => void listeners.delete(cb);
+};
+
+/** True while `text` is waiting for the speech engine to start talking. */
+export const useSpeechPending = (text: string) =>
+  useSyncExternalStore(subscribe, () => pendingText !== null && pendingText === text);
+
 export async function speak(text: string, opts: { rate?: number; onDone?: () => void } = {}) {
+  setPending(text);
+  // Never leave a spinner hanging if the engine doesn't report back.
+  const fallback = setTimeout(() => pendingText === text && setPending(null), 6000);
+  const started = () => {
+    clearTimeout(fallback);
+    if (pendingText === text) setPending(null);
+  };
   await findVoice();
   await Speech.stop();
   const { speechRate } = useStore.getState().settings;
@@ -25,9 +52,19 @@ export async function speak(text: string, opts: { rate?: number; onDone?: () => 
     voice: englishVoice,
     rate: opts.rate ?? speechRate,
     pitch: 1.05,
-    onDone: opts.onDone,
-    onStopped: opts.onDone,
-    onError: () => opts.onDone?.(),
+    onStart: started,
+    onDone: () => {
+      started();
+      opts.onDone?.();
+    },
+    onStopped: () => {
+      started();
+      opts.onDone?.();
+    },
+    onError: () => {
+      started();
+      opts.onDone?.();
+    },
   });
 }
 

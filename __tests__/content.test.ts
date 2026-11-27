@@ -1,4 +1,5 @@
 import { allUnits, islands, phonicsPairs } from '../src/content';
+import { alphabet } from '../src/content/alphabet';
 import { isSpellable } from '../src/engine/lessonBuilder';
 
 const hebrew = /[֐-׿]/;
@@ -67,9 +68,18 @@ describe('content', () => {
       ...allUnits.flatMap((u) => [u.emoji, ...u.words.map((w) => w.emoji), ...u.sentences.map((x) => x.emoji ?? '')]),
       ...allUnits.flatMap((u) => u.story?.pages.map((pg) => pg.emoji) ?? []),
       ...phonicsPairs.flatMap((pp) => [pp.a.emoji, pp.b.emoji]),
+      ...alphabet.map((l) => l.emoji),
     ];
     const bad = emojis.filter((e) => [...e].some((ch) => tooNew.some(([a, b]) => ch.codePointAt(0)! >= a && ch.codePointAt(0)! <= b)));
     expect(bad).toEqual([]);
+  });
+
+  it('letter helper covers a–z with a fitting example word', () => {
+    expect(alphabet.map((l) => l.letter).join('')).toBe('abcdefghijklmnopqrstuvwxyz');
+    for (const l of alphabet) {
+      expect(l.word.includes(l.letter)).toBe(true);
+      expect(hebrew.test(l.he)).toBe(true);
+    }
   });
 
   it('every island grade is consistent with its units', () => {
